@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redbooth Studios | Premium Beats</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #FF004C;
+            --secondary: #00F2FF;
+            --bg: #0b0b0b;
+            --card-bg: #161616;
+            --text: #ffffff;
+            --text-dim: #a0a0a0;
+            --whatsapp: #25D366;
+            --youtube: #FF0000;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin:0; padding:0;
+            background: var(--bg);
+            color: var(--text);
+            scroll-behavior: smooth;
+            padding-bottom: 120px;
+        }
+
+        /* --- Header --- */
+        header {
+            background: linear-gradient(135deg, #000, #1a0008, var(--primary));
+            padding: 60px 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--primary);
+        }
+        header h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.5rem); text-transform: uppercase; letter-spacing: 4px; font-weight: 800; }
+        .studio-tag { background: rgba(0,0,0,0.5); padding: 8px 15px; border-radius: 30px; display: inline-flex; align-items: center; gap: 10px; font-size: 0.8rem; margin-top: 15px; border: 1px solid #333; }
+        .pulse { width: 10px; height: 10px; background: var(--secondary); border-radius: 50%; animation: pulse-glow 1.5s infinite; }
+        @keyframes pulse-glow { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
+
+        /* --- Artist Slider --- */
+        .slider-section { background: #000; padding: 25px 0; border-bottom: 1px solid #222; overflow: hidden; position: relative; }
+        .marquee { display: flex; width: max-content; animation: marquee-scroll 35s linear infinite; align-items:center; }
+        .marquee img { height: 75px; width: 75px; border-radius: 50%; margin: 0 20px; border: 2px solid var(--primary); object-fit: cover; }
+        @keyframes marquee-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* --- Navigation --- */
+        nav { background: rgba(11,11,11,0.95); padding: 15px; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(15px); border-bottom: 1px solid #333; text-align: center; }
+        #beat-search { width: 90%; max-width: 500px; padding: 12px 25px; border-radius: 30px; border: 1px solid #444; background: #1a1a1a; color: white; outline: none; }
+
+        /* --- Folders --- */
+        .genre-folder { margin: 15px 0; border: 1px solid #222; border-radius: 12px; overflow: hidden; background: #111; }
+        .genre-header { background: #1a1a1a; padding: 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .genre-header h2 { margin: 0; font-size: 1.1rem; color: var(--primary); text-transform: uppercase; }
+        .genre-content { display: none; padding: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .genre-content.active { display: grid; }
+
+        /* --- Card --- */
+        .media-card { background: var(--card-bg); padding: 20px; border-radius: 15px; border: 1px solid #222; }
+        .media-card.active { border-color: var(--secondary); }
+        .play-btn { background: var(--primary); border: none; width: 45px; height: 45px; border-radius: 50%; color: white; cursor: pointer; display:inline-flex; align-items:center; justify-content:center; }
+
+        /* --- Master Player (Waveform integration) --- */
+        #master-player {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 110px;
+            background: #000; border-top: 2px solid var(--secondary);
+            display: none; align-items: center; justify-content: space-between;
+            padding: 0 30px; z-index: 1000; box-sizing: border-box;
+        }
+        .prog-container { flex-grow: 1; max-width: 600px; position: relative; height: 60px; display: flex; flex-direction: column; justify-content: center; }
+        #wave-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+        #m-prog { position: relative; width: 100%; appearance: none; background: transparent; cursor: pointer; z-index: 5; }
+        #m-prog::-webkit-slider-runnable-track { background: rgba(255,255,255,0.1); height: 4px; border-radius: 2px; }
+        #m-prog::-webkit-slider-thumb { appearance: none; height: 16px; width: 16px; background: var(--secondary); border-radius: 50%; margin-top: -6px; }
+
+        /* --- Layout --- */
+        .yt-premium-box { background: #111; padding: 20px; border-radius: 15px; text-align: center; border: 1px solid #333; }
+        .main-layout { display: grid; grid-template-columns: 1fr 350px; gap: 30px; max-width: 1400px; margin: auto; padding: 20px; }
+        
+        /* --- Mobile Money Modal Styles --- */
+        #payment-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 2000; align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background: var(--card-bg); padding: 30px; border-radius: 20px; width: 90%; max-width: 400px;
+            text-align: center; border: 2px solid var(--secondary);
+        }
+        .m-input {
+            width: 100%; padding: 15px; margin: 15px 0; border-radius: 10px; border: 1px solid #444;
+            background: #000; color: white; font-size: 1.1rem; text-align: center; box-sizing: border-box;
+        }
+
+        .buy-btn { width: 100%; background: none; border: 1px solid var(--primary); padding: 12px; border-radius: 8px; color: var(--primary); cursor: pointer; font-weight: 800; margin-top: 15px; transition: 0.3s; }
+        .buy-btn:hover { background: var(--primary); color: white; }
+        .checkout-now { background: var(--whatsapp); color: black; border: none; }
+
+        @media (max-width: 1000px) { .main-layout { grid-template-columns: 1fr; } }
+        @media (max-width: 600px) { #master-player { height: 160px; flex-direction: column; padding: 10px; } }
+    </style>
+</head>
+<body>
+
+<!-- Payment Modal -->
+<div id="payment-modal">
+    <div class="modal-content">
+        <h2 style="color:var(--secondary); margin-top:0;">Mobile Money</h2>
+        <p style="font-size:0.9rem; color:var(--text-dim);">Enter your number to receive the PIN prompt on your phone.</p>
+        
+        <select id="network-type" class="m-input">
+            <option value="airtel">Airtel Money</option>
+            <option value="tnm">TNM Mpamba</option>
+        </select>
+        
+        <input type="tel" id="user-phone" class="m-input" placeholder="099 / 088..." maxlength="10">
+        
+        <button class="buy-btn checkout-now" onclick="processSTKPush()">PAY NOW</button>
+        <button class="buy-btn" style="border:none; color:var(--text-dim);" onclick="closePayment()">Cancel</button>
+    </div>
+</div>
+
+<header>
+    <h1>Redbooth Studios</h1>
+    <div class="studio-tag"><div class="pulse"></div> <span style="color: var(--secondary);">PRODUCED BY STEVE CHRISS MW</span></div>
+</header>
+
+<div class="slider-section">
+    <h3 style="text-align: center; color: var(--secondary); margin-bottom: 15px; font-size: 1rem; text-transform: uppercase; font-weight: 800;">OUR BEATS WERE USED BY:</h3>
+    <div class="marquee" id="artist-slider"></div>
+</div>
+
+<nav><input type="text" id="beat-search" placeholder="Search for Trap, Afrobeat..." oninput="handleSearch()"></nav>
+
+<div class="main-layout">
+    <section id="beats-container"></section>
+    <aside>
+        <div class="yt-premium-box">
+            <h3 style="color:var(--secondary)">GET FREE BEATS</h3>
+            <a href="https://www.youtube.com/@stevechrissmw?sub_confirmation=1" target="_blank" class="buy-btn" style="text-decoration:none; display:block; background:#fff; color:#000;">SUBSCRIBE</a>
+        </div>
+        <div class="yt-premium-box" style="margin-top:20px;">
+            <h3>Your Cart</h3>
+            <div id="cart-list" style="text-align:left; max-height: 200px; overflow-y: auto;"></div>
+            <div id="cart-total" style="font-size:1.8rem; color:var(--secondary); margin:15px 0; font-weight: 800;">K0</div>
+            <button class="buy-btn checkout-now" onclick="checkout()">CHECKOUT NOW</button>
+        </div>
+    </aside>
+</div>
+
+<!-- PLAYER -->
+<div id="master-player">
+    <div style="display:flex; align-items:center; gap:15px; width:250px;">
+        <button class="play-btn" id="m-btn" onclick="toggleM()"><i class="fas fa-play"></i></button>
+        <div id="m-name" style="font-weight:800; font-size:0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Beat Name</div>
+    </div>
+    
+    <div class="prog-container">
+        <canvas id="wave-canvas"></canvas>
+        <input type="range" id="m-prog" min="0" max="100" value="0" step="0.1" oninput="seekM(this)">
+        <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#666; margin-top:5px;">
+            <span id="m-curr">0:00</span>
+            <span id="m-dur">0:00</span>
+        </div>
+    </div>
+
+    <div style="width:100px;"><input type="range" min="0" max="1" step="0.05" value="1" oninput="volM(this)" style="accent-color:var(--secondary);"></div>
+</div>
+
+<script>
+const beatsData = {
+    "Trap": [{ id: 1, name: "Galaxy", price: 10000, file: "audio/trap/Galaxy.mp3" }],
+    "Drill": [{ id: 2, name: "Storm Drill", price: 12000, file: "audio/drill/Storm.mp3" }],
+    "Afrobeat": [{ id: 3, name: "Lagos Night", price: 15000, file: "audio/afro/Lagos.mp3" }],
+    "Dancehall": [{ id: 4, name: "Island Riddim", price: 10000, file: "audio/dance/Island.mp3" }],
+    "Hip Hop": [{ id: 5, name: "Legendary", price: 12000, file: "audio/hiphop/Legend.mp3" }],
+    "EDM": [{ id: 6, name: "Neon Lights", price: 15000, file: "audio/edm/Neon.mp3" }],
+    "Pop": [{ id: 7, name: "Radio Star", price: 13000, file: "audio/pop/Star.mp3" }],
+    "Amapiano": [{ id: 8, name: "Piano Vibes", price: 15000, file: "audio/amapiano/Vibes.mp3" }],
+    "Kwaito": [{ id: 9, name: "Summer Days", price: 10000, file: "audio/kwaito/Summer.mp3" }]
+};
+
+let cart = [], currentAudio = null, currentId = null;
+let audioCtx, analyser, source, canvas, ctx, dataArray, bufferLength;
+
+function init() {
+    const slider = document.getElementById('artist-slider');
+    const artists = [1,2,3,4,5,6,7,8];
+    slider.innerHTML = artists.map(i => `<img src="artists/artist${i}.jpg">`).join('') + artists.map(i => `<img src="artists/artist${i}.jpg">`).join('');
+    canvas = document.getElementById('wave-canvas');
+    ctx = canvas.getContext('2d');
+    renderBeats();
+}
+
+function renderBeats() {
+    const container = document.getElementById('beats-container');
+    const query = document.getElementById('beat-search').value.toLowerCase();
+    container.innerHTML = '';
+    Object.keys(beatsData).sort().forEach(genre => {
+        const filtered = beatsData[genre].filter(b => b.name.toLowerCase().includes(query)).sort((a,b)=>a.name.localeCompare(b.name));
+        if (filtered.length > 0) {
+            const folder = document.createElement('div');
+            folder.className = 'genre-folder';
+            folder.innerHTML = `<div class="genre-header" onclick="this.nextElementSibling.classList.toggle('active')"><h2>${genre}</h2><i class="fas fa-chevron-down"></i></div>
+            <div class="genre-content">${filtered.map(b => `
+                <div class="media-card" id="card-${b.id}">
+                    <h3 style="margin-top:0">${b.name}</h3>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <button class="play-btn" onclick="playB('${b.file}', '${b.name}', ${b.id})"><i class="fas fa-play" id="icon-${b.id}"></i></button>
+                        <span style="font-weight:800; color:var(--secondary)">K${b.price.toLocaleString()}</span>
+                    </div>
+                    <button class="buy-btn" onclick="addC(${b.id},'${b.name}',${b.price})">ADD TO CART</button>
+                </div>`).join('')}</div>`;
+            container.appendChild(folder);
+        }
+    });
+}
+
+function playB(file, name, id) {
+    if (currentAudio && currentId === id) { toggleM(); return; }
+    if (currentAudio) { currentAudio.pause(); document.getElementById(`icon-${currentId}`).className = 'fas fa-play'; }
+    currentAudio = new Audio(file);
+    currentId = id;
+    document.getElementById('master-player').style.display = 'flex';
+    document.getElementById('m-name').innerText = name;
+    currentAudio.play().then(() => {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            analyser = audioCtx.createAnalyser();
+            source = audioCtx.createMediaElementSource(currentAudio);
+            source.connect(analyser);
+            analyser.connect(audioCtx.destination);
+            bufferLength = analyser.frequencyBinCount;
+            dataArray = new Uint8Array(bufferLength);
+        } else if (source.mediaElement !== currentAudio) {
+            source.disconnect();
+            source = audioCtx.createMediaElementSource(currentAudio);
+            source.connect(analyser);
+        }
+        audioCtx.resume();
+        drawWave();
+    }).catch(e => console.log("Sound blocked"));
+    document.getElementById(`icon-${id}`).className = 'fas fa-pause';
+    document.getElementById('m-btn').innerHTML = '<i class="fas fa-pause"></i>';
+    currentAudio.ontimeupdate = () => {
+        const p = (currentAudio.currentTime / currentAudio.duration) * 100 || 0;
+        document.getElementById('m-prog').value = p;
+        document.getElementById('m-curr').innerText = fmt(currentAudio.currentTime);
+        document.getElementById('m-dur').innerText = fmt(currentAudio.duration);
+    };
+}
+
+function drawWave() {
+    requestAnimationFrame(drawWave);
+    if (!analyser) return;
+    analyser.getByteFrequencyData(dataArray);
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const barWidth = (canvas.width / bufferLength) * 2.5;
+    let x = 0;
+    for (let i = 0; i < bufferLength; i++) {
+        let barHeight = dataArray[i] / 2.5;
+        ctx.fillStyle = i % 2 === 0 ? '#FF004C' : '#00F2FF';
+        ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+        x += barWidth + 1;
+    }
+}
+
+function toggleM() {
+    if (!currentAudio) return;
+    if (currentAudio.paused) {
+        audioCtx?.resume(); currentAudio.play();
+        document.getElementById('m-btn').innerHTML = '<i class="fas fa-pause"></i>';
+        document.getElementById(`icon-${currentId}`).className = 'fas fa-pause';
+    } else {
+        currentAudio.pause();
+        document.getElementById('m-btn').innerHTML = '<i class="fas fa-play"></i>';
+        document.getElementById(`icon-${currentId}`).className = 'fas fa-play';
+    }
+}
+
+function fmt(s) { if(!isFinite(s)) return '0:00'; let m=Math.floor(s/60), r=Math.floor(s%60); return `${m}:${r<10?'0':''}${r}`; }
+function seekM(s) { if(currentAudio) currentAudio.currentTime = (s.value/100) * currentAudio.duration; }
+function volM(s) { if(currentAudio) currentAudio.volume = s.value; }
+
+function addC(id, n, p) {
+    if(!cart.find(i => i.n === n)) {
+        cart.push({n, p}); renderC();
+    } else { alert("Already in cart"); }
+}
+
+function renderC() {
+    document.getElementById('cart-list').innerHTML = cart.map((i, idx) => `<div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span>${i.n}</span><i class="fas fa-times" onclick="removeFromCart(${idx})" style="color:red; cursor:pointer"></i></div>`).join('');
+    document.getElementById('cart-total').innerText = "K" + cart.reduce((a,b)=>a+b.p,0).toLocaleString();
+}
+
+function removeFromCart(index) { cart.splice(index, 1); renderC(); }
+
+// --- PAYMENT LOGIC ---
+
+function checkout() {
+    if (cart.length === 0) return alert("Your cart is empty!");
+    document.getElementById('payment-modal').style.display = 'flex';
+}
+
+function closePayment() {
+    document.getElementById('payment-modal').style.display = 'none';
+}
+
+function processSTKPush() {
+    const phone = document.getElementById('user-phone').value;
+    const network = document.getElementById('network-type').value;
+    const total = cart.reduce((a,b)=>a+b.p,0);
+
+    if (phone.length < 10) return alert("Enter a valid phone number!");
+
+    // This is where you connect to your PayChangu / aggregated API.
+    // For now, we simulate the prompt.
+    
+    alert(`STK Push sent to ${phone} (${network.toUpperCase()}).\nPlease enter your Mobile Money PIN on your phone to pay K${total.toLocaleString()}.`);
+    
+    // In a real setup, you'd use fetch() here to talk to PayChangu.
+    closePayment();
+    cart = [];
+    renderC();
+}
+
+function handleSearch() { renderBeats(); }
+window.onload = init;
+</script>
+</body>
+</html>
